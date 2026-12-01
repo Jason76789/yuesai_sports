@@ -1,0 +1,129 @@
+/**
+ * Element Plus 主题覆盖：主色 #0D4A54 / 强调橙 #F06D22 / 8px 圆角。
+ * galaxy 摘取范围（登录按钮 hover、主按钮 hover、卡片阴影、输入框聚焦态）在此统一翻译。
+ */
+
+:root {
+  --el-color-primary: #0d4a54;
+  --el-color-primary-light-3: #4a90a4;
+  --el-color-primary-light-5: #7fb3c0;
+  --el-color-primary-light-7: #a8d0da;
+  --el-color-primary-light-8: #d3e5ea;
+  --el-color-primary-light-9: #eaf3f5;
+  --el-color-primary-dark-2: #09353d;
+
+  --el-color-success: #67c23a;
+  --el-color-warning: #e6a23c;
+  --el-color-danger: #f56c6c;
+  --el-color-info: #909399;
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 4px;
+  --el-border-radius-round: 20px;
+  --el-font-size-base: 14px;
+  --el-text-color-primary: #1f2d3d;
+  --el-text-color-regular: #4a5a6a;
+  --el-text-color-secondary: #8492a6;
+  --el-border-color: #d8e3e9;
+  --el-border-color-light: #e4edf1;
+  --el-border-color-lighter: #eef3f6;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f2f6f8;
+  --el-fill-color-light: #f5f9fa;
+
+  /* §9.5 galaxy 摘取 4 类：登录按钮 / 主按钮 hover / 卡片阴影 / 输入框聚焦态 */
+  --login-btn-bg: #0d4a54;
+  --login-btn-hover: #0a3a42;
+  --el-button-primary-hover-bg: #116070;
+  --el-button-primary-hover-border-color: #116070;
+  --el-input-focus-border-color: #0d4a54;
+  --el-input-hover-border-color: #4a90a4;
+}
+
+/* 主按钮：hover 提亮并加轻微抬升阴影（galaxy 按钮 hover 摘取，§9.5） */
+.el-button--primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  transition: all 0.2s ease;
+}
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: var(--el-button-primary-hover-bg);
+  border-color: var(--el-button-primary-hover-border-color);
+  box-shadow: 0 4px 12px rgba(13, 74, 84, 0.28);
+}
+
+/* 登录按钮（galaxy 登录按钮摘取，§9.5）：渐变 + hover 加深 + 8px 圆角 */
+.login-button.el-button--primary {
+  background: linear-gradient(135deg, #0d4a54, #116070);
+  border-color: var(--login-btn-bg);
+  border-radius: var(--radius-base);
+  transition: all 0.2s ease;
+}
+.login-button.el-button--primary:hover,
+.login-button.el-button--primary:focus {
+  background: var(--login-btn-hover);
+  border-color: var(--login-btn-hover);
+  box-shadow: 0 6px 18px rgba(13, 74, 84, 0.32);
+}
+
+/* 强调橙按钮（菜单高亮 / 关键动作） */
+.el-button--warning {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.el-button--warning:hover,
+.el-button--warning:focus {
+  background-color: #d95e14;
+  border-color: #d95e14;
+  box-shadow: 0 4px 12px rgba(240, 109, 34, 0.28);
+}
+
+/* 卡片阴影（galaxy 卡片阴影摘取，§9.5）：静态 + hover 抬升 */
+.el-card {
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-divider);
+  transition: box-shadow 0.2s ease;
+}
+.el-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 输入框聚焦态（galaxy 输入框聚焦摘取，§9.5）：深青描边 + 2px 柔光 */
+.el-input__wrapper,
+.el-select .el-input__wrapper {
+  transition: box-shadow 0.2s ease;
+}
+.el-input__wrapper:hover,
+.el-select .el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--el-input-hover-border-color) inset;
+}
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--el-input-focus-border-color) inset, 0 0 0 2px rgba(13, 74, 84, 0.12) !important;
+}
+
+/* 表格：行 hover 浅青底 */
+.el-table {
+  --el-table-row-hover-bg-color: #eef6f8;
+  --el-table-header-bg-color: #f7fafb;
+  --el-table-header-text-color: #1f2d3d;
+  --el-table-border-color: var(--color-divider);
+  font-size: 14px;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+/* 标签圆角 */
+.el-tag {
+  border-radius: var(--radius-small);
+}
+
+/* 分页条 */
+.el-pagination {
+  justify-content: flex-end;
+  margin-top: 16px;
+}

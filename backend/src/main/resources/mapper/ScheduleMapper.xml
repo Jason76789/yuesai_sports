@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 赛程 Mapper：草稿/正式分组与参赛者联查（namespace 指向 ScheduleGroupMapper） -->
+<mapper namespace="com.example.project.mapper.ScheduleGroupMapper">
+
+    <select id="selectGroupVOsByMeet" resultType="com.example.project.vo.ScheduleGroupVO">
+        SELECT g.id                AS id,
+               g.event_id          AS eventId,
+               e.name              AS eventName,
+               g.group_no          AS groupNo,
+               g.slot_id           AS slotId,
+               g.unassigned_reason AS unassignedReason,
+               v.id                AS venueId,
+               v.name              AS venueName,
+               s.start_time        AS startTime,
+               s.end_time          AS endTime
+        FROM schedule_group g
+        JOIN event e ON g.event_id = e.id
+        JOIN sports_meet m ON e.meet_id = m.id
+        LEFT JOIN event_slot s ON g.slot_id = s.id
+        LEFT JOIN venue v ON s.venue_id = v.id
+        WHERE m.id = #{meetId}
+        ORDER BY e.id, g.group_no
+    </select>
+
+    <select id="selectMemberVOsByMeet" resultType="com.example.project.vo.ScheduleMemberVO">
+        SELECT sm.group_id          AS groupId,
+               sm.registration_id   AS registrationId,
+               sm.position_no       AS positionNo,
+               u.real_name          AS realName,
+               d.name               AS departmentName,
+               CONCAT('R', LPAD(sm.registration_id, 6, '0')) AS participantNo
+        FROM schedule_member sm
+        JOIN schedule_group g ON sm.group_id = g.id
+        JOIN event e ON g.event_id = e.id
+        JOIN registration r ON sm.registration_id = r.id
+        JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN department d ON r.department_id = d.id
+        WHERE e.meet_id = #{meetId}
+        ORDER BY sm.group_id, sm.position_no
+    </select>
+
+</mapper>

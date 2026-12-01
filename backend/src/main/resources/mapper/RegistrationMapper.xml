@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 报名 Mapper：有效状态计数与 VO 联查（全部参数化 SQL） -->
+<mapper namespace="com.example.project.mapper.RegistrationMapper">
+
+    <!-- 有效报名状态集合：待院系审核 / 待管理员审核 / 通过 -->
+    <sql id="validStatuses">
+        status IN ('PENDING_LEADER', 'PENDING_ADMIN', 'APPROVED')
+    </sql>
+
+    <select id="countValidByEvent" resultType="long">
+        SELECT COUNT(*)
+        FROM registration
+        WHERE event_id = #{eventId}
+          AND <include refid="validStatuses"/>
+    </select>
+
+    <select id="countValidByEventAndDept" resultType="long">
+        SELECT COUNT(*)
+        FROM registration
+        WHERE event_id = #{eventId}
+          AND department_id = #{departmentId}
+          AND <include refid="validStatuses"/>
+    </select>
+
+    <select id="countValidByUserAndMeet" resultType="long">
+        SELECT COUNT(*)
+        FROM registration r
+        JOIN event e ON r.event_id = e.id
+        WHERE r.user_id = #{userId}
+          AND e.meet_id = #{meetId}
+          AND r.<include refid="validStatuses"/>
+    </select>
+
+    <!-- 运动员本届有效报名的项目时段：赛程编排后优先取实际时段 -->
+    <select id="selectUserValidSpans" resultType="com.example.project.dto.EventSpanDTO">
+        SELECT e.id           AS eventId,
+               e.name         AS eventName,
+               e.expected_start AS expectedStart,
+               e.expected_end   AS expectedEnd,
+               s.start_time   AS actualStart,
+               s.end_time     AS actualEnd
+        FROM registration r
+        JOIN event e ON r.event_id = e.id
+        LEFT JOIN schedule_member sm ON sm.registration_id = r.id
+        LEFT JOIN schedule_group g ON g.id = sm.group_id
+        LEFT JOIN event_slot s ON s.id = g.slot_id
+        WHERE r.user_id = #{userId}
+          AND e.meet_id = #{meetId}
+          AND r.<include refid="validStatuses"/>
+    </select>
+
+    <!-- 报名 VO 联查公共列 -->
+    <sql id="voColumns">
+        r.id                AS id,
+        r.event_id          AS eventId,
+        e.name              AS eventName,
+        e.gender_group      AS eventGender,
+        e.meet_id           AS meetId,
+        m.name              AS meetName,
+        r.user_id           AS userId,
+        u.real_name         AS realName,
+        u.student_no        AS studentNo,
+        r.department_id     AS departmentId,
+        d.name              AS departmentName,
+        r.status            AS status,
+        r.leader_opinion    AS leaderOpinion,
+        r.admin_opinion     AS adminOpinion,
+        r.submitted_at      AS submittedAt,
+        r.leader_review_time AS leaderReviewTime,
+        r.admin_review_time AS adminReviewTime
+    </sql>
+
+    <sql id="voJoins">
+        FROM registration r
+        JOIN event e ON r.event_id = e.id
+        JOIN sports_meet m ON e.meet_id = m.id
+        LEFT JOIN sys_user u ON r.user_id = u.id
+        LEFT JOIN department d ON r.department_id = d.id
+    </sql>
+
+    <sql id="voFilters">
+        <where>
+            <if test="meetId != null">AND e.meet_id = #{meetId}</if>
+            <if test="eventId != null">AND r.event_id = #{eventId}</if>
+            <if test="status != null and status != ''">AND r.status = #{status}</if>
+            <if test="departmentId != null">AND r.department_id = #{departmentId}</if>
+            <if test="userId != null">AND r.user_id = #{userId}</if>
+            <if test="keyword != null and keyword != ''">AND u.real_name LIKE CONCAT('%', #{keyword}, '%')</if>
+        </where>
+    </sql>
+
+    <select id="selectVOPage" resultType="com.example.project.vo.RegistrationVO">
+        SELECT <include refid="voColumns"/>
+        <include refid="voJoins"/>
+        <include refid="voFilters"/>
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="selectVOById" resultType="com.example.project.vo.RegistrationVO">
+        SELECT <include refid="voColumns"/>
+        <include refid="voJoins"/>
+        WHERE r.id = #{id}
+    </select>
+
+</mapper>

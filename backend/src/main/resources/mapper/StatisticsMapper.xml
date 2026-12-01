@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 统计 Mapper：报名人数 / 审核分布 / 团体积分（全部参数化 SQL，无字符串拼接） -->
+<mapper namespace="com.example.project.mapper.StatisticsMapper">
+
+    <sql id="validStatuses">
+        r.status IN ('PENDING_LEADER', 'PENDING_ADMIN', 'APPROVED')
+    </sql>
+
+    <select id="selectEventRegStats" resultType="com.example.project.dto.EventRegStatDTO">
+        SELECT e.id   AS eventId,
+               e.name AS eventName,
+               e.gender_group AS genderGroup,
+               (SELECT COUNT(*) FROM registration r
+                WHERE r.event_id = e.id AND <include refid="validStatuses"/>) AS validCount
+        FROM event e
+        WHERE e.meet_id = #{meetId}
+        ORDER BY e.id
+    </select>
+
+    <select id="selectTotalValidCount" resultType="long">
+        SELECT COUNT(*)
+        FROM registration r
+        JOIN event e ON r.event_id = e.id
+        WHERE e.meet_id = #{meetId}
+          AND <include refid="validStatuses"/>
+    </select>
+
+    <!-- 审核分布：院系/用户条件按角色可选注入 -->
+    <select id="selectReviewDistribution" resultType="com.example.project.dto.ReviewDistDTO">
+        SELECT r.status AS status, COUNT(*) AS count
+        FROM registration r
+        JOIN event e ON r.event_id = e.id
+        WHERE e.meet_id = #{meetId}
+        <if test="departmentId != null">
+            AND r.department_id = #{departmentId}
+        </if>
+        <if test="userId != null">
+            AND r.user_id = #{userId}
+        </if>
+        GROUP BY r.status
+    </select>
+
+    <!-- 团体积分明细：仅已发布 NORMAL 成绩；无成绩院系由外层补 0 -->
+    <select id="selectStandingsRows" resultType="com.example.project.dto.StandingsRowDTO">
+        SELECT r.department_id AS departmentId,
+               d.name          AS departmentName,
+               e.name          AS eventName,
+               SUM(res.points) AS points
+        FROM result res
+        JOIN registration r ON res.registration_id = r.id
+        JOIN event e ON r.event_id = e.id
+        JOIN department d ON r.department_id = d.id
+        WHERE e.meet_id = #{meetId}
+          AND e.result_status = 'PUBLISHED'
+          AND res.status = 'NORMAL'
+        GROUP BY r.department_id, d.name, e.name
+    </select>
+
+</mapper>

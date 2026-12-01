@@ -1,0 +1,141 @@
+classDiagram
+    direction LR
+
+    class Department {
+        +Long id
+        +String code
+        +String name
+        +Integer enabled
+    }
+    class SysUser {
+        +Long id
+        +String username
+        +String passwordHash
+        +String realName
+        +String role
+        +String studentNo
+        +String gender
+        +Long departmentId
+        +String phone
+        +Integer enabled
+        +Integer authVersion
+    }
+    class SportsMeet {
+        +Long id
+        +String name
+        +LocalDateTime registrationStart
+        +LocalDateTime registrationEnd
+        +LocalDate competitionStart
+        +LocalDate competitionEnd
+        +Integer maxEventsPerAthlete
+        +String pointsRule
+        +String status
+        +Integer activeFlag
+        +String scheduleStatus
+        +Integer scheduleVersion
+    }
+    class Venue {
+        +Long id
+        +String name
+        +String type
+        +Integer laneCount
+        +String location
+        +Integer enabled
+    }
+    class Event {
+        +Long id
+        +Long meetId
+        +String name
+        +String genderGroup
+        +String type
+        +Integer totalLimit
+        +Integer departmentLimit
+        +Integer groupCapacity
+        +LocalDateTime expectedStart
+        +LocalDateTime expectedEnd
+        +String scoreUnit
+        +String rankingDirection
+        +BigDecimal recordValue
+        +String resultStatus
+    }
+    class EventSlot {
+        +Long id
+        +Long eventId
+        +Long venueId
+        +LocalDateTime startTime
+        +LocalDateTime endTime
+        +Integer sortOrder
+    }
+    class Registration {
+        +Long id
+        +Long eventId
+        +Long userId
+        +Long departmentId
+        +String status
+        +Long leaderReviewerId
+        +LocalDateTime leaderReviewTime
+        +String leaderOpinion
+        +Long adminReviewerId
+        +LocalDateTime adminReviewTime
+        +String adminOpinion
+        +LocalDateTime submittedAt
+    }
+    class ScheduleGroup {
+        +Long id
+        +Long eventId
+        +Integer groupNo
+        +Long slotId
+        +String unassignedReason
+    }
+    class ScheduleMember {
+        +Long id
+        +Long groupId
+        +Long registrationId
+        +Integer positionNo
+    }
+    class ResultEntity {
+        +Long id
+        +Long registrationId
+        +String status
+        +BigDecimal score
+        +Integer rankNo
+        +BigDecimal points
+        +Integer recordBroken
+        +Long recordedBy
+        +LocalDateTime recordedAt
+    }
+    class Announcement {
+        +Long id
+        +Long meetId
+        +String title
+        +String content
+        +String status
+        +Long publisherId
+        +LocalDateTime publishedAt
+    }
+    class OperationLog {
+        +Long id
+        +Long meetId
+        +String businessType
+        +Long businessId
+        +String action
+        +Long operatorId
+        +String reason
+        +String beforeData
+        +String afterData
+    }
+
+    Department "1" --> "0..*" SysUser : department_id
+    Department "1" --> "0..*" Registration : 院系快照
+    SportsMeet "1" --> "0..*" Event : meet_id
+    SportsMeet "1" --> "0..*" Announcement : meet_id
+    SportsMeet "1" --> "0..*" OperationLog : meet_id
+    Venue "1" --> "0..*" EventSlot : venue_id
+    Event "1" --> "0..*" EventSlot : event_id
+    Event "1" --> "0..*" Registration : event_id
+    Event "1" --> "0..*" ScheduleGroup : event_id
+    EventSlot "1" --> "0..1" ScheduleGroup : slot_id
+    ScheduleGroup "1" --> "0..*" ScheduleMember : group_id
+    Registration "1" --> "0..1" ScheduleMember : registration_id
+    Registration "1" --> "0..1" ResultEntity : registration_id
+    SysUser "1" --> "0..*" Registration : user_id

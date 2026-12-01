@@ -1,0 +1,150 @@
+sequenceDiagram
+    autonumber
+    participant FE as 前端 Axios
+    participant AC as AuthController
+    participant RC as RegistrationController
+    participant LC as LeaderController
+    participant SC as AdminScheduleController
+    participant ASC as AdminResultController
+    participant AS as AuthService
+    participant RS as RegistrationService
+    participant RV as ReviewService
+    participant SS as ScheduleService
+    participant RLS as ResultService
+    participant LT as MeetLockTemplate
+    participant JP as JwtTokenProvider
+    participant SG as ScheduleGenerator
+    participant RK as RankingCalculator
+    participant RD as RedisTemplate
+    participant UM as SysUserMapper
+    participant MM as SportsMeetMapper
+    participant RM as RegistrationMapper
+    participant OL as OperationLogMapper
+
+    rect rgb(235, 245, 247)
+    Note over FE,UM: 链路 1 · 登录认证（JWT + Redis 双校验）
+    FE->>AC: POST /api/auth/login (username,password)
+    AC->>AS: login(req)
+    AS->>UM: selectAuthByUsername(username)
+    UM-->>AS: passwordHash, enabled, authVersion
+    AS->>AS: BCrypt.matches + enabled 校验
+    AS->>JP: generateToken(userId, jti, ver, 7200s)
+    JP-->>AS: JWT(sub,jti,ver,iat,exp) HS256
+    AS->>RD: SET auth:token:{jti}=userId EX 7200
+    alt Redis 写入失败
+        RD--xAS: RedisConnectionFailure
+        AS-->>FE: {"code":503}
+    else 成功
+        RD-->>AS: OK
+        AS-->>FE: {"code":200, data:LoginVO}
+        FE->>FE: sessionStorage 保存 token
+    end
+    FE->>AC: 受保护请求 Authorization: Bearer token
+    AC->>RD: GET auth:token:{jti}
+    alt Redis 不可用
+        RD--xAC: 503
+    else 登录键缺失
+        RD-->>AC: null → 401
+    else 键存在
+        RD-->>AC: userId
+        AC->>UM: selectAuthById → 当前状态/auth_version
+        UM-->>AC: ver 匹配 → 写入 SecurityContext
+    end
+    end
+
+    rect rgb(247, 244, 235)
+    Note over FE,OL: 链路 2 · 报名校验（赛事行锁 + 7 项校验 + 缓存失效）
+    FE->>RC: POST /api/events/101/registration
+    RC->>RS: submit(eventId, currentUserId)
+    RS->>LT: executeWithMeetLock(meetId)
+    LT->>MM: SELECT ... FOR UPDATE
+    MM-->>LT: 状态/截止时间/上限/积分方案
+    RS->>UM: 用户启用且为运动员
+    RS->>RM: countValidByEvent / ByDept / ByUser
+    RS->>RS: 名额/本院限额/兼项/时段冲突校验
+    alt 校验失败
+        RS-->>FE: {"code":409}
+    else 通过
+        RS->>RM: INSERT 或更新驳回/撤回原记录
+        RS->>OL: INSERT log(SUBMIT)
+        RS->>RD: 提交后 DEL meet:{id}:registration-stats
+        RS-->>FE: {"code":200, status=PENDING_LEADER}
+    end
+    end
+
+    rect rgb(240, 244, 250)
+    Note over LC,OL: 链路 3 · 两级审核（领队初审 → 管理员复核）
+    FE->>LC: POST /leader/registrations/3001/review
+    LC->>RV: leaderReview(regId, leaderId, req)
+    RV->>RV: 从登录态取 leaderDeptId
+    RV->>LT: executeWithMeetLock(meetId)
+    LT->>RM: SELECT ... FOR UPDATE
+    alt 非本院 / 非待初审
+        RV-->>FE: {"code":404/409}
+    else 合法
+        RV->>RV: REJECT 时校验 reason 非空
+        RV->>RM: UPDATE status=PENDING_ADMIN + 初审意见
+        RV->>OL: INSERT log(LEADER_APPROVE/REJECT)
+        RV-->>FE: {"code":200}
+    end
+    FE->>ASC: POST /admin/registrations/3001/review
+    ASC->>RV: adminReview(regId, adminId, req)
+    RV->>LT: executeWithMeetLock(meetId)
+    RV->>RM: UPDATE status=REJECTED + 复核意见
+    RV->>OL: INSERT log(ADMIN_REJECT, reason)
+    RV-->>FE: {"code":200}
+    end
+
+    rect rgb(245, 240, 248)
+    Note over SC,OL: 链路 4 · 赛程编排与发布（13 人分 8+5 两组）
+    FE->>SC: POST /meets/2/schedule/generate {scheduleVersion:0}
+    SC->>SS: generate(meetId, req)
+    SS->>LT: 锁赛事 + 校验 scheduleVersion
+    SS->>RM: 查 APPROVED 报名（101: 13 人）
+    SS->>SG: 按(项目,学号,报名ID)排序切组 ceil(13/8)=2
+    SG->>SG: 按 sort_order 尝试候选块，校验场地/道次/冲突
+    SG->>SG: 事务内删旧草稿成员 → 插新成员(position_no 1..K)
+    SG-->>SS: 未安排组 + 原因
+    SS->>MM: schedule_status=DRAFT, version+1
+    SS-->>FE: ScheduleVO(version=1, groupCount=2)
+    FE->>SC: PUT /schedule-groups/501 {slotId, members}
+    SC->>SS: adjustGroup → 成员集合一致校验 → 先删后插
+    SS->>MM: schedule_version+1
+    FE->>SC: POST /meets/2/schedule/publish {scheduleVersion:2}
+    SC->>SS: publish → 全量校验覆盖/冲突/未安排
+    alt 校验失败
+        SS-->>FE: {"code":409}
+    else 通过
+        SS->>MM: schedule_status=PUBLISHED, version+1
+        SS->>RM: 0 参赛项目 result_status=NOT_REQUIRED
+        SS->>OL: INSERT log(PUBLISH, SCHEDULE)
+    end
+    end
+
+    rect rgb(248, 242, 236)
+    Note over ASC,OL: 链路 5 · 成绩录入与发布（并列 1/2/2/4 + 6.5 分）
+    FE->>ASC: PUT /events/101/results {items[]}
+    ASC->>RLS: saveBatch(eventId, items, adminId)
+    RLS->>LT: 锁赛事 → 锁项目（RUNNING + 赛程已发布）
+    RLS->>RM: 校验 registrationId 属于本项目已编排者
+    RLS->>RM: 整批 UPSERT 草稿成绩（全成或全回滚）
+    RLS->>OL: INSERT log(UPDATE, before/after)
+    RLS-->>FE: {"code":200}
+    FE->>ASC: POST /events/101/results/publish
+    ASC->>RLS: publish(eventId)
+    RLS->>RM: 每位参赛者恰好一条成绩且状态齐全
+    alt 有缺失
+        RLS-->>FE: {"code":409}
+    else 齐全
+        RLS->>RK: calculateAndPersist
+        RK->>RK: BigDecimal 排序 → 竞赛排名 1/2/2/4
+        RK->>RK: 并列积分 (7+6)/2=6.5000；严格优于才破纪录
+        RK->>RM: 更新 rank_no/points/record_broken
+        RLS->>RM: event.result_status=PUBLISHED
+        RLS->>OL: INSERT log(PUBLISH, RESULT, business_id=eventId)
+        RLS-->>FE: {"code":200}
+    end
+    FE->>ASC: POST /events/101/results/unpublish {reason}
+    ASC->>RLS: 清空名次/积分/纪录，保留原始成绩
+    RLS->>OL: INSERT log(UNPUBLISH, reason)
+    end
