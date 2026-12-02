@@ -1,8 +1,11 @@
 package com.example.project.service.support;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.example.project.common.BusinessException;
 import com.example.project.common.ResultCode;
+import com.example.project.common.enums.RegistrationStatus;
 import com.example.project.entity.Event;
+import com.example.project.entity.Registration;
 import com.example.project.mapper.EventMapper;
 import com.example.project.mapper.RegistrationMapper;
 import com.example.project.mapper.ScheduleGroupMapper;
@@ -73,6 +76,22 @@ public class ScheduleValidator {
             Set<Long> scheduledSet = new HashSet<>(scheduled);
             if (scheduledSet.size() != scheduled.size()) {
                 errors.add(String.format("项目[%s]存在重复编排的参赛者", event.getName()));
+            }
+            // 反向覆盖：审核通过报名必须恰好出现一次；无参赛项目为空集合，不报错
+            List<Registration> approvedRegs = registrationMapper.selectList(
+                    Wrappers.<Registration>lambdaQuery()
+                            .eq(Registration::getEventId, event.getId())
+                            .eq(Registration::getStatus, RegistrationStatus.APPROVED.name()));
+            Set<Long> approvedIds = new HashSet<>();
+            for (Registration reg : approvedRegs) {
+                approvedIds.add(reg.getId());
+            }
+            for (Long approvedId : approvedIds) {
+                if (!scheduledSet.contains(approvedId)) {
+                    errors.add(String.format("项目[%s]存在审核通过但未编排的报名（ID=%d）",
+                            event.getName(), approvedId));
+                    break;
+                }
             }
         }
 

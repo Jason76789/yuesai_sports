@@ -346,6 +346,13 @@ public class ScheduleServiceImpl implements ScheduleService {
             if (!MeetStatus.CLOSED.name().equals(meet.getStatus())) {
                 throw BusinessException.conflict("仅报名关闭（CLOSED）后可发布赛程");
             }
+            // 发布前提：须先生成草稿初稿，且不可重复发布
+            if (ScheduleStatus.NONE.name().equals(meet.getScheduleStatus())) {
+                throw BusinessException.conflict("请先生成赛程初稿");
+            }
+            if (!ScheduleStatus.DRAFT.name().equals(meet.getScheduleStatus())) {
+                throw BusinessException.conflict("赛程已发布，不可重复发布");
+            }
             // 发布前全量校验：覆盖一致 / 无未安排 / 无场地冲突 / 无运动员冲突
             scheduleValidator.validatePublish(meetId);
 
@@ -380,6 +387,10 @@ public class ScheduleServiceImpl implements ScheduleService {
         Long adminId = com.example.project.common.SecurityUtils.currentUserId();
         meetLockTemplate.executeWithMeetLock(meetId, meet -> {
             checkVersion(meet, request.getScheduleVersion());
+            // 撤销前提：赛事须处于报名结束（CLOSED）状态
+            if (!MeetStatus.CLOSED.name().equals(meet.getStatus())) {
+                throw BusinessException.conflict("仅报名关闭（CLOSED）后可撤销赛程发布");
+            }
             if (!ScheduleStatus.PUBLISHED.name().equals(meet.getScheduleStatus())) {
                 throw BusinessException.conflict("当前赛程未发布，无需撤销");
             }
