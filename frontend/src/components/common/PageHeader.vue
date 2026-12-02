@@ -1,6 +1,5 @@
 <template>
   <div class="page-header">
-    <span class="accent-bar"></span>
     <div class="header-text">
       <h1 class="title">{{ title }}</h1>
       <p v-if="description" class="description">{{ description }}</p>
@@ -21,25 +20,19 @@ defineProps({
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: var(--space-5);
-}
-.accent-bar {
-  width: 4px;
-  align-self: stretch;
-  min-height: 36px;
-  background: var(--color-accent);
-  border-radius: 2px;
-  flex: 0 0 4px;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
 }
 .header-text {
   min-width: 0;
 }
 .title {
   font-size: var(--font-title);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text-primary);
   margin: 0;
   line-height: 1.3;
+  letter-spacing: -0.7px;
 }
 .description {
   font-size: var(--font-helper);
@@ -49,4 +42,5 @@ defineProps({
 .header-extra {
   margin-left: auto;
 }
+@media (max-width: 640px) { .title { font-size: 24px; } .header-extra { margin-left: 0; width: 100%; } }
 </style>

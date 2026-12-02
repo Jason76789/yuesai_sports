@@ -319,6 +319,6 @@ onMounted(loadMeets)
 <style scoped>
 .stage-steps { display: flex; gap: 8px; flex-wrap: wrap; }
 .stage-step { padding: 5px 12px; border-radius: var(--radius-small); background: var(--color-bg-page); color: var(--color-text-muted); font-size: 13px; }
-.stage-step.done { background: #eaf3f5; color: var(--color-primary); }
+.stage-step.done { background: var(--color-primary-soft); color: var(--color-primary); }
 .stage-step.current { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
 </style>

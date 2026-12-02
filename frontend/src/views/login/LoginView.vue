@@ -1,25 +1,24 @@
 <template>
-  <div class="login-page">
-    <div class="login-panel">
-      <div class="brand-block">
-        <div class="brand-logo">跃</div>
-        <h1 class="brand-title">跃赛</h1>
-        <p class="brand-subtitle">高校田径赛事报名管理系统</p>
-        <div class="brand-desc">
-          赛事报名 · 两级审核 · 赛程编排 · 成绩积分<br />
-          让每一场校园赛事都有条不紊
-        </div>
-      </div>
+  <main class="login-page">
+    <aside class="login-visual" aria-label="田径运动摄影">
+      <img src="/images/athletics.jpg" alt="田径运动员在起跑线上准备出发" data-source="https://unsplash.com/photos/9HI8UJMSdZA" data-subject="athletics" />
+      <a class="photo-credit" href="https://unsplash.com/photos/9HI8UJMSdZA" target="_blank" rel="noreferrer">Photography · Braden Collum / Unsplash</a>
+    </aside>
+    <section class="login-main">
+      <a class="login-wordmark" href="/login" aria-label="跃赛首页">
+        <img class="login-logo" src="/logo.svg" alt="跃赛" />
+        <span>高校田径赛事管理系统</span>
+      </a>
       <div class="login-box">
-        <h2 class="login-title">欢迎登录</h2>
-        <p class="login-hint">请输入管理员分配的账号与密码</p>
+        <h1>登录跃赛</h1>
+        <p class="login-hint">使用学校分配的账号，进入赛事工作台。</p>
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @keyup.enter="onSubmit">
           <el-form-item label="账号" prop="username">
             <el-input
               v-model="form.username"
               size="large"
               placeholder="请输入账号"
-              :prefix-icon="User"
+
               autocomplete="username"
             />
           </el-form-item>
@@ -29,7 +28,7 @@
               size="large"
               type="password"
               placeholder="请输入密码"
-              :prefix-icon="Lock"
+
               show-password
               autocomplete="current-password"
             />
@@ -43,20 +42,19 @@
               :loading="userStore.loading"
               @click="onSubmit"
             >
-              登 录
+              登录
             </el-button>
           </el-form-item>
         </el-form>
-        <p class="register-note">账号由管理员统一分配，暂不开放自主注册</p>
       </div>
-    </div>
-  </div>
-</template>
+      <p class="register-note">账号由管理员统一分配，暂不开放自主注册</p>
+    </section>
 
+  </main>
+</template>
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { User, Lock } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 
@@ -86,99 +84,22 @@ async function onSubmit() {
 </script>
 
 <style scoped>
-.login-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #eaf3f5 0%, #d5e6ea 100%);
-  padding: 24px;
-}
-.login-panel {
-  width: 860px;
-  max-width: 100%;
-  min-height: 470px;
-  display: flex;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 18px 50px rgba(13, 74, 84, 0.18);
-  background: var(--color-bg-card);
-}
-.brand-block {
-  width: 42%;
-  background: linear-gradient(160deg, #0d4a54 0%, #0a3740 100%);
-  color: #fff;
-  padding: 48px 40px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.brand-logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  background: var(--color-accent);
-  font-size: 28px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-.brand-title {
-  font-size: 38px;
-  font-weight: 700;
-  margin: 0;
-  letter-spacing: 4px;
-}
-.brand-subtitle {
-  font-size: 15px;
-  color: #a8c6cd;
-  margin: 8px 0 32px;
-}
-.brand-desc {
-  font-size: 13px;
-  color: #bcd4da;
-  line-height: 2;
-}
-.login-box {
-  flex: 1;
-  padding: 48px 52px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.login-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--color-text-primary);
-}
-.login-hint {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  margin: 8px 0 28px;
-}
-.login-button {
-  letter-spacing: 4px;
-}
-.register-note {
-  text-align: center;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin: 20px 0 0;
-}
-
-@media (max-width: 760px) {
-  .login-panel {
-    flex-direction: column;
-  }
-  .brand-block {
-    width: 100%;
-    padding: 28px;
-  }
-  .login-box {
-    padding: 28px;
-  }
-}
+.login-page { min-height: 100dvh; display: grid; grid-template-columns: 52% 48%; background: var(--color-bg-card); }
+.login-main { display: flex; flex-direction: column; min-width: 0; padding: 48px 56px 32px; }
+.login-wordmark { display: flex; align-items: center; gap: 20px; color: var(--color-text-primary); text-decoration: none; }
+.login-logo { display: block; height: 40px; width: auto; max-width: 100%; }
+.login-wordmark span { border-left: 1px solid var(--color-divider); padding-left: 20px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--color-text-muted); }
+.login-box { width: min(100%, 360px); margin: auto; padding: 80px 0; }
+h1 { font-size: 32px; font-weight: 500; letter-spacing: -1px; margin: 0; }
+.login-hint { color: var(--color-text-muted); font-size: 13px; line-height: 1.8; margin: 12px 0 40px; }
+.login-box :deep(.el-form-item) { margin-bottom: 24px; }
+.login-box :deep(.el-input__wrapper) { min-height: 46px; box-shadow: 0 0 0 1px var(--color-divider) inset; border-radius: 6px; }
+.login-box :deep(.el-form-item__label) { font-size: 13px; padding-bottom: 8px; }
+.login-button { min-height: 46px !important; margin-top: 8px; border-radius: 6px; }
+.register-note { text-align: center; color: var(--color-text-muted); font-size: 11px; line-height: 1.8; margin: 0; }
+.login-visual { position: relative; min-width: 0; overflow: hidden; margin: 16px 0 16px 16px; border-radius: 8px; background: var(--color-primary); }
+.login-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 47% center; filter: saturate(.58) brightness(.78); }
+.photo-credit { position: absolute; bottom: 24px; left: 48px; font-size: 10px; color: var(--color-on-dark); text-decoration: none; opacity: .8; }
+@media(max-width:1024px) { .login-main { padding: 32px; } .login-wordmark { flex-wrap: wrap; gap: 12px; } .login-wordmark span { border: 0; padding: 0; width: 100%; } }
+@media(max-width:640px) { .login-page { display: flex; flex-direction: column; } .login-main { min-height: 100dvh; padding: 32px 28px 24px; } .login-box { padding: 64px 0; } .login-visual { display: none; } .login-wordmark { flex-direction: row; align-items: center; gap: 12px; } .login-logo { height: 34px; } .login-wordmark span { width: auto; font-size: 11px; } }
 </style>

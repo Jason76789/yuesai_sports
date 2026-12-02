@@ -1,6 +1,7 @@
 <template>
   <header class="app-header">
     <div class="header-left">
+      <el-button class="mobile-nav-toggle" text circle aria-label="展开导航" @click="appStore.toggleSidebar()"><el-icon><Expand /></el-icon></el-button>
       <span class="meet-name">{{ appStore.currentMeetName }}</span>
       <StatusTag v-if="appStore.currentMeetStatus" :value="appStore.currentMeetStatus" />
       <span v-if="dateRange !== '—'" class="helper-text header-date">比赛日期：{{ dateRange }}</span>
@@ -8,16 +9,16 @@
     <div class="header-right">
       <el-tooltip content="通知公告" placement="bottom">
         <el-badge :value="1" :hidden="true" class="notice-badge">
-          <el-icon class="notice-icon" @click="appStore.openAnnouncementDrawer()"><Bell /></el-icon>
+          <el-button text circle aria-label="通知公告" @click="appStore.openAnnouncementDrawer()"><el-icon class="notice-icon"><Bell /></el-icon></el-button>
         </el-badge>
       </el-tooltip>
       <el-divider direction="vertical" />
       <el-dropdown @command="onCommand" trigger="click">
-        <div class="user-chip">
+        <button type="button" class="user-chip" aria-label="账户菜单">
           <el-avatar :size="32" class="user-avatar">{{ avatarText }}</el-avatar>
-          <span class="user-label">{{ roleLabel(userStore.user) }}</span>
+          <span class="user-label">{{ roleLabel(userStore.user || {}) }}</span>
           <el-icon class="user-arrow"><ArrowDown /></el-icon>
-        </div>
+        </button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item command="profile">
@@ -116,7 +117,10 @@ async function onCommand(command) {
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
-  outline: none;
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  font-family: inherit;
 }
 .user-avatar {
   background: var(--color-primary);
@@ -130,5 +134,16 @@ async function onCommand(command) {
 .user-arrow {
   font-size: 12px;
   color: var(--color-text-muted);
+}
+
+.mobile-nav-toggle { display: none; }
+@media (max-width: 1024px) { .header-date { display: none; } }
+@media (max-width: 768px) { .mobile-nav-toggle { display: inline-flex; } }
+@media (max-width: 640px) {
+ .app-header { padding: 0 12px; gap: 8px; }
+ .meet-name { overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+ .header-left { flex: 1; gap: 4px; overflow: hidden; }
+ .header-right { gap: 4px; flex-shrink: 0; }
+ .user-label, .user-arrow, .header-right > .el-divider { display: none; }
 }
 </style>

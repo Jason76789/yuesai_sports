@@ -13,7 +13,7 @@ body,
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+  font-family: 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: var(--font-body);
   color: var(--color-text-primary);
@@ -23,26 +23,28 @@ body {
 
 /* 内容区通用容器 */
 .page-content {
-  padding: var(--space-5) var(--space-6);
+  padding: 36px 48px;
+  max-width: 1440px;
+  margin: 0 auto;
   min-height: calc(100vh - var(--header-height));
 }
 
 /* 卡片 */
 .app-card {
   background: var(--color-bg-card);
-  border-radius: var(--radius-base);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   border: 1px solid var(--color-divider);
-  padding: var(--space-5);
+  padding: var(--space-6);
 }
 
 /* KPI 卡片 */
 .kpi-card {
   background: var(--color-bg-card);
-  border-radius: var(--radius-base);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   border: 1px solid var(--color-divider);
-  padding: var(--space-5);
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -54,8 +56,8 @@ body {
 }
 .kpi-card .kpi-value {
   font-size: var(--font-kpi);
-  font-weight: 700;
-  color: var(--color-primary);
+  font-weight: 500;
+  color: var(--color-text-primary);
   line-height: 1.2;
 }
 .kpi-card .kpi-hint {
@@ -148,9 +150,28 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cfdce2;
+  background: var(--color-chart-5);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* 交互与布局兜底：滚动留在数据容器内部。 */
+.kpi-value { font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.app-card + .app-card { margin-top: 24px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.toolbar > *, .header-extra { max-width: 100%; }
+@media (max-width: 1024px) {
+ .page-content { padding: 24px; }
+}
+@media (max-width: 640px) {
+ .page-content { padding: 20px 16px; }
+ .page-content .el-row { row-gap: 16px; }
+ .page-content .el-row > .el-col { max-width: 100%; flex-basis: 100%; }
+ .app-card, .kpi-card { padding: 20px; }
+ .el-descriptions { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

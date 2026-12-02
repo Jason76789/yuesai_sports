@@ -145,7 +145,7 @@ onMounted(loadData)
 .notice-list {
   padding-left: 20px;
   line-height: 2;
-  color: var(--color-text-regular, #4a5a6a);
+  color: var(--color-text-primary);
 }
 .reject-reason {
   margin-top: 12px;

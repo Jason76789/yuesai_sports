@@ -68,7 +68,7 @@ async function loadAnnouncements() {
 }
 .notice-content {
   font-size: 14px;
-  color: var(--color-text-regular, #4a5a6a);
+  color: var(--color-text-primary);
   line-height: 1.7;
   white-space: pre-wrap;
   margin: 0;

@@ -2,32 +2,38 @@
   <aside class="side-menu" :class="{ collapsed }">
     <!-- 品牌区 -->
     <div class="brand">
-      <div class="brand-logo">跃</div>
-      <div v-if="!collapsed" class="brand-text">
-        <div class="brand-name">跃赛</div>
-        <div class="brand-sub">高校田径赛事报名管理系统</div>
-      </div>
+      <img v-if="collapsed" class="brand-logo" src="/logo-mark.svg" alt="跃赛" />
+      <template v-else>
+        <img class="brand-mark" src="/logo-mark.svg" alt="" aria-hidden="true" />
+        <div class="brand-text">
+          <div class="brand-name">跃赛</div>
+          <div class="brand-sub">赛事管理平台</div>
+        </div>
+      </template>
     </div>
 
     <el-scrollbar class="menu-scroll">
       <div v-for="group in menuGroups" :key="group.title" class="menu-group">
         <!-- 可点击的分组标题（带展开/收起箭头，默认全展开） -->
-        <div class="group-title" :class="{ 'is-collapsed': collapsed }" @click="onToggleGroup(group.title)">
+        <button type="button" :aria-expanded="isOpen(group.title)" :aria-label="group.title" class="group-title" :class="{ 'is-collapsed': collapsed }" @click="onToggleGroup(group.title)">
           <el-icon class="group-arrow">
             <ArrowDown v-if="isOpen(group.title)" />
             <ArrowRight v-else />
           </el-icon>
           <span v-if="!collapsed" class="group-label">{{ group.title }}</span>
-        </div>
+        </button>
 
         <div v-if="isOpen(group.title)" class="group-items">
           <router-link
             v-for="item in group.items"
             :key="item.path"
             :to="item.path"
+            @click="closeMobileMenu"
             class="menu-item"
             :class="{ active: isActive(item.path) }"
             :title="collapsed ? item.title : ''"
+            :aria-label="item.title"
+            :aria-current="isActive(item.path) ? 'page' : undefined"
           >
             <el-icon class="menu-icon"><component :is="item.icon" /></el-icon>
             <span v-if="!collapsed" class="menu-label">{{ item.title }}</span>
@@ -37,10 +43,10 @@
     </el-scrollbar>
 
     <!-- 整体折叠开关 -->
-    <div class="collapse-bar" @click="appStore.toggleSidebar()">
+    <button type="button" :aria-label="collapsed ? '展开导航' : '收起导航'" :aria-expanded="!collapsed" class="collapse-bar" @click="appStore.toggleSidebar()">
       <el-icon><component :is="collapsed ? 'Expand' : 'Fold'" /></el-icon>
       <span v-if="!collapsed">收起侧栏</span>
-    </div>
+    </button>
   </aside>
 </template>
 
@@ -78,7 +84,7 @@ const MENU_CONFIG = {
         { title: '赛程管理', path: '/admin/schedule', icon: 'Grid' },
         { title: '成绩管理', path: '/admin/results', icon: 'Timer' },
         { title: '账号与院系', path: '/admin/accounts', icon: 'OfficeBuilding' },
-        { title: '公告与统计', path: '/admin/announcements', icon: 'Megaphone' },
+        { title: '公告与统计', path: '/admin/announcements', icon: 'Bell' },
         { title: '操作日志', path: '/admin/logs', icon: 'Document' },
       ],
     },
@@ -114,7 +120,7 @@ const MENU_CONFIG = {
       title: '审核事务',
       items: [
         { title: '本院报名审核', path: '/leader/review', icon: 'CircleCheckFilled' },
-        { title: '本院统计', path: '/leader/stats', icon: 'BarChart' },
+        { title: '本院统计', path: '/leader/stats', icon: 'Histogram' },
         { title: '个人中心', path: '/profile', icon: 'User' },
       ],
     },
@@ -122,6 +128,10 @@ const MENU_CONFIG = {
 }
 
 const menuGroups = computed(() => MENU_CONFIG[role.value] || [])
+
+function closeMobileMenu() {
+  if (window.matchMedia('(max-width: 768px)').matches && !collapsed.value) appStore.toggleSidebar()
+}
 
 function isOpen(title) {
   return appStore.isGroupOpen(role.value, title)
@@ -139,150 +149,29 @@ function isActive(path) {
 </script>
 
 <style scoped>
-.side-menu {
-  width: var(--sidebar-width);
-  flex: 0 0 var(--sidebar-width);
-  height: 100vh;
-  background: var(--color-primary);
-  color: #d7e6ea;
-  display: flex;
-  flex-direction: column;
-  transition: width 0.2s ease, flex-basis 0.2s ease;
-  overflow: hidden;
-}
-.side-menu.collapsed {
-  width: var(--sidebar-width-collapsed);
-  flex-basis: var(--sidebar-width-collapsed);
-}
-
-.brand {
-  height: var(--header-height);
-  flex: 0 0 var(--header-height);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-.brand-logo {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  border-radius: var(--radius-base);
-  background: var(--color-accent);
-  color: #fff;
-  font-weight: 700;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.brand-text {
-  min-width: 0;
-}
-.brand-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.2;
-}
-.brand-sub {
-  font-size: 10px;
-  color: #a8c6cd;
-  white-space: nowrap;
-  margin-top: 2px;
-}
-
-.menu-scroll {
-  flex: 1;
-  padding: 12px 8px;
-}
-
-.menu-group {
-  margin-bottom: 10px;
-}
-.group-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  font-size: 12px;
-  color: #8fb3bc;
-  cursor: pointer;
-  user-select: none;
-  border-radius: var(--radius-small);
-}
-.group-title:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
-}
-.group-title.is-collapsed {
-  justify-content: center;
-  padding: 0;
-}
-.group-arrow {
-  font-size: 12px;
-}
-.group-label {
-  letter-spacing: 0.5px;
-}
-
-.group-items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: var(--radius-base);
-  color: #d7e6ea;
-  text-decoration: none;
-  font-size: 14px;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.collapsed .menu-item {
-  justify-content: center;
-  padding: 0;
-}
-.menu-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-.menu-item.active {
-  background: var(--color-accent);
-  color: #fff;
-  font-weight: 600;
-  border-radius: var(--radius-base);
-}
-.menu-icon {
-  font-size: 17px;
-  flex: 0 0 17px;
-}
-.menu-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.collapse-bar {
-  height: 44px;
-  flex: 0 0 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  cursor: pointer;
-  font-size: 13px;
-  color: #a8c6cd;
-}
-.collapse-bar:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
-}
+.side-menu { width: var(--sidebar-width); flex: 0 0 var(--sidebar-width); height: 100dvh; background: var(--color-nav); border-right: 1px solid var(--color-divider); display: flex; flex-direction: column; overflow: hidden; transition: width .2s, flex-basis .2s; }
+.side-menu.collapsed { width: var(--sidebar-width-collapsed); flex-basis: var(--sidebar-width-collapsed); }
+.brand { height: 100px; flex: 0 0 100px; display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+.brand-logo { width: 28px; height: 28px; display: block; flex-shrink: 0; }
+.brand-mark { width: 36px; height: 36px; display: block; flex-shrink: 0; }
+.brand-name { color: var(--color-text-primary); font-size: 20px; font-weight: 650; letter-spacing: 1px; }
+.brand-sub { font-size: 11px; color: var(--color-text-muted); margin-top: 5px; }
+.brand-text { min-width: 0; white-space: nowrap; }
+.collapsed .brand { padding: 0; justify-content: center; }
+.menu-scroll { flex: 1; padding: 8px 12px; }
+.menu-group { margin-bottom: 28px; }
+.group-title { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; color: var(--color-text-muted); font-size: 11px; cursor: pointer; }
+.group-title, .collapse-bar { border: 0; background: transparent; font-family: inherit; width: 100%; }
+.group-title.is-collapsed { justify-content: center; padding: 0; }
+.group-arrow { font-size: 10px; }
+.group-items { display: flex; flex-direction: column; gap: 3px; }
+.menu-item { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 6px; color: var(--color-nav-text); text-decoration: none; font-size: 13px; white-space: nowrap; transition: background .18s, color .18s; }
+.menu-item:hover { background: var(--color-divider); }
+.menu-item.active { background: var(--color-primary-soft); color: var(--color-accent); font-weight: 600; }
+.menu-icon { font-size: 16px; flex: 0 0 16px; }
+.menu-label { overflow: hidden; text-overflow: ellipsis; }
+.collapsed .menu-item { justify-content: center; padding: 0; }
+.collapse-bar { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--color-text-muted); font-size: 12px; cursor: pointer; border-top: 1px solid var(--color-divider); }
+.collapse-bar:hover { color: var(--color-text-primary); }
+@media(max-width:768px) { .side-menu:not(.collapsed) { position: fixed; inset: 0 auto 0 0; z-index: 2001; box-shadow: 16px 0 60px rgb(0 0 0 / 12%); } }
 </style>

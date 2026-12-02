@@ -19,11 +19,14 @@ const chartRef = ref(null)
 let chart = null
 let resizeObserver = null
 
-const CHART_COLORS = ['#0D4A54', '#F06D22', '#4A90A4', '#7FB3C0', '#A8D0DA', '#E4EDF1']
+function chartColors() {
+ const css = getComputedStyle(document.documentElement)
+ return ['primary', 'accent', 'primary-light', 'chart-4', 'chart-5', 'chart-6'].map(name => css.getPropertyValue(`--color-${name}`).trim())
+}
 
 function buildOption() {
   return {
-    color: CHART_COLORS,
+    color: chartColors(),
     textStyle: { fontFamily: 'inherit' },
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
     legend: { bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10 },
@@ -46,7 +49,7 @@ function buildOption() {
         type: 'text',
         left: 'center',
         top: '39%',
-        style: { text: props.title, fill: '#8492A6', fontSize: 12 },
+        style: { text: props.title, fill: getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim(), fontSize: 12 },
       },
     ],
   }

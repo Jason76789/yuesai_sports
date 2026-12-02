@@ -1,49 +1,36 @@
-/**
- * 设计令牌：与 frontend/DESIGN.md 一一对应，页面不写散落颜色字面量。
- */
+/* DESIGN.md 是视觉规范；此文件是运行时唯一令牌来源。 */
 :root {
-  /* Color */
-  --color-primary: #0d4a54;
-  --color-primary-light: #4a90a4;
-  --color-accent: #f06d22;
-  --color-accent-soft: #fde9dc;
-  --color-bg-page: #f2f6f8;
-  --color-bg-card: #ffffff;
-  --color-divider: #e4edf1;
-  --color-text-primary: #1f2d3d;
-  --color-text-muted: #8492a6;
-  --color-success: #67c23a;
-  --color-warning: #e6a23c;
-  --color-info: #409eff;
-  --color-danger: #f56c6c;
-  --color-neutral: #909399;
-
-  /* Typography */
-  --font-title: 22px;
-  --font-body: 14px;
-  --font-helper: 13px;
-  --font-kpi: 28px;
-
-  /* Spacing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  /* Radius / Shadow */
-  --radius-base: 8px;
-  --radius-small: 4px;
-  --shadow-card: 0 2px 12px rgba(13, 74, 84, 0.08);
-  --shadow-card-hover: 0 6px 20px rgba(13, 74, 84, 0.14);
-
-  /* Layout */
-  --sidebar-width: 220px;
-  --sidebar-width-collapsed: 64px;
-  --header-height: 64px;
-
-  /* ECharts 顺序配色 */
-  --chart-colors: #0d4a54, #f06d22, #4a90a4, #7fb3c0, #a8d0da, #e4edf1;
+ --color-primary: #252a29;
+ --color-primary-light: #64756e;
+ --color-primary-soft: #edf2ef;
+ --color-nav: #f8f9f8;
+ --color-nav-text: #303936;
+ --color-nav-muted: #7a8580;
+ --color-accent: #34745b;
+ --color-accent-soft: #edf4ef;
+ --color-bg-page: #ffffff;
+ --color-bg-card: #ffffff;
+ --color-divider: #e8ebe9;
+ --color-text-primary: #202623;
+ --color-text-muted: #747c77;
+ --color-success: #278260;
+ --color-warning: #a86a17;
+ --color-info: #3578a0;
+ --color-danger: #ca4848;
+ --color-neutral: #727d80;
+ --color-on-dark: #ffffff;
+ --color-primary-hover: #111713;
+ --color-chart-4: #91afa1;
+ --color-chart-5: #b8cbc1;
+ --color-chart-6: #dce6df;
+ --font-title: 26px;
+ --font-body: 14px;
+ --font-helper: 13px;
+ --font-kpi: 36px;
+ --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+ --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+ --radius-base: 8px; --radius-small: 4px; --radius-card: 10px;
+ --shadow-card: none;
+ --shadow-card-hover: 0 8px 24px rgb(18 60 64 / 9%);
+ --sidebar-width: 224px; --sidebar-width-collapsed: 64px; --header-height: 64px;
 }

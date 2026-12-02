@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 浏览器标签页适配版：石墨深底 + 浅色跑者 + 语义绿终点线，16px 下保留高对比剪影 -->
+  <rect width="64" height="64" rx="14" fill="#252A29"/>
+  <g fill="none" stroke="#F8F9F8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 23 L25 36"/>
+    <path d="M25 36 L35 48"/>
+    <path d="M25 36 L13 43"/>
+  </g>
+  <circle cx="38" cy="16" r="6" fill="#F8F9F8"/>
+  <rect x="50" y="9" width="5" height="42" rx="2.5" fill="#34745B"/>
+</svg>
